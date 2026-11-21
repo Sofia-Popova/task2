@@ -25,7 +25,7 @@ public final class Standings<T> {
         return points.getOrDefault(key, 0);
     }
 
-    // @return сумма очков всех участников
+    //сумма очков всех участников
     public int total() {
         return points.values().stream().mapToInt(Integer::intValue).sum();
     }

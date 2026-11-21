@@ -89,6 +89,64 @@ public final class Game {
         moves.forEach(g::apply);
         return g;
     }
+    /**
+     * Лимит кругов партии
+     * @return максимальное число кругов
+     */
+    public int maxRounds() {
+        return maxRounds;
+    }
+
+    /**
+     * Сколько ходов игрок сделал к моменту, когда собрал все шашки в целевом луче
+     */
+    public int finishedAt(int player) {
+        return finishedAt[player];
+    }
+
+    /**
+     * @param playerCount   число игроков (2–6)
+     * @param maxRounds     лимит кругов
+     * @param placement     клетка -> номер игрока-владельца шашки
+     * @param currentPlayer чей сейчас ход
+     * @param round         сколько кругов уже сыграно
+     * @param moveCounts    число сделанных ходов у каждого игрока
+     * @param finishedAt    ход финиша у каждого игрока (0 — не финишировал)
+     * @param history       журнал ходов
+     * @param outcome       итог партии, если она продолжается
+     * @return восстановленная партия
+     * @throws IllegalArgumentException если данные противоречивы
+     */
+    public static Game restore(int playerCount, int maxRounds, Map<Hex, Integer> placement,
+                               int currentPlayer, int round, int[] moveCounts, int[] finishedAt,
+                               List<Move> history, Outcome outcome) {
+        Objects.requireNonNull(placement);
+        Objects.requireNonNull(moveCounts);
+        Objects.requireNonNull(finishedAt);
+        Objects.requireNonNull(history);
+        Game g = new Game(playerCount, maxRounds, placement);
+        if (currentPlayer < 0 || currentPlayer >= playerCount) {
+            throw new IllegalArgumentException("Неверный номер текущего игрока: " + currentPlayer);
+        }
+        if (round < 0) {
+            throw new IllegalArgumentException("Число кругов не может быть отрицательным: " + round);
+        }
+        if (moveCounts.length != playerCount || finishedAt.length != playerCount) {
+            throw new IllegalArgumentException("Счётчики должны быть заданы для каждого игрока");
+        }
+        for (int p = 0; p < playerCount; p++) {
+            if (moveCounts[p] < 0 || finishedAt[p] < 0) {
+                throw new IllegalArgumentException("Счётчики ходов не могут быть отрицательными");
+            }
+        }
+        System.arraycopy(moveCounts, 0, g.moveCounts, 0, playerCount);
+        System.arraycopy(finishedAt, 0, g.finishedAt, 0, playerCount);
+        g.history.addAll(history);
+        g.current = currentPlayer;
+        g.round = round;
+        g.outcome = outcome;
+        return g;
+    }
 
     //наблюдатель
     public void subscribe(Consumer<GameEvent> listener) {
